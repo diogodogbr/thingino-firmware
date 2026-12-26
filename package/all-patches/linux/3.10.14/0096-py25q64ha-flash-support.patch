@@ -2,23 +2,13 @@ From: diogodogbr <diogodogbr@users.noreply.github.com>
 Date: Sat, 26 Dec 2026
 Subject: [PATCH] Add PY25Q64HA flash to spi_nor_pdata table
 
-The PY25Q64HA (JEDEC ID 0x852017, 8MB) used on Jooan C9TS-U boards is not
-in spi_nor_pdata[]. Without it, jz_sfc falls back to board_info[0]
-(XT25F64B) which uses a wrong quad-mode setting and fails to mount rootfs.
-
-Parameters match the vendor stock table for PY25Q64HA:
-- 8MB chip, 32KB block erase (0x52), 256B page, 3-byte address
-- flash_quad_mode[0]: RDSR=0x35, WRSR=0x31, QE bit 0x02 (SR2), CMD 0x6b
+Add Puya PY25Q64HA (JEDEC ID 0x852017, 8MB) to spi_nor_pdata[].
+Parameters match the vendor stock table: 32KB erase, flash_quad_mode[0].
 
 ---
- arch/mips/xburst/common/spi_bus.c | 22 ++++++++++++++++++++++
- 1 file changed, 22 insertions(+)
-
-diff --git a/arch/mips/xburst/common/spi_bus.c b/arch/mips/xburst/common/spi_bus.c
-index 1111111..2222222 100644
 --- a/arch/mips/xburst/common/spi_bus.c
 +++ b/arch/mips/xburst/common/spi_bus.c
-@@ -609,6 +609,28 @@ struct spi_nor_platform_data spi_nor_pdata[] = {
+@@ -610,6 +610,27 @@
  #endif
  	},
  	{
@@ -46,5 +36,3 @@ index 1111111..2222222 100644
  		.name = "PY25Q128HA",
  		.pagesize = SIZE_256B,
  		.sectorsize = SIZE_4KB,
--- 
-2.43.0

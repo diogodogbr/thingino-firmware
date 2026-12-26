@@ -1,0 +1,50 @@
+From: diogodogbr <diogodogbr@users.noreply.github.com>
+Date: Sat, 26 Dec 2026
+Subject: [PATCH] Add PY25Q64HA flash to spi_nor_pdata table
+
+The PY25Q64HA (JEDEC ID 0x852017, 8MB) used on Jooan C9TS-U boards is not
+in spi_nor_pdata[]. Without it, jz_sfc falls back to board_info[0]
+(XT25F64B) which uses a wrong quad-mode setting and fails to mount rootfs.
+
+Parameters match the vendor stock table for PY25Q64HA:
+- 8MB chip, 32KB block erase (0x52), 256B page, 3-byte address
+- flash_quad_mode[0]: RDSR=0x35, WRSR=0x31, QE bit 0x02 (SR2), CMD 0x6b
+
+---
+ arch/mips/xburst/common/spi_bus.c | 22 ++++++++++++++++++++++
+ 1 file changed, 22 insertions(+)
+
+diff --git a/arch/mips/xburst/common/spi_bus.c b/arch/mips/xburst/common/spi_bus.c
+index 1111111..2222222 100644
+--- a/arch/mips/xburst/common/spi_bus.c
++++ b/arch/mips/xburst/common/spi_bus.c
+@@ -609,6 +609,28 @@ struct spi_nor_platform_data spi_nor_pdata[] = {
+ #endif
+ 	},
+ 	{
++		.name = "PY25Q64HA",
++		.pagesize = SIZE_256B,
++		.sectorsize = SIZE_4KB,
++		.chipsize = SIZE_8MB,
++		.erasesize = SIZE_32KB,
++		.id = 0x852017,
++
++		.block_info = flash_block_info,
++		.num_block_info = ARRAY_SIZE(flash_block_info),
++
++		.addrsize = 3,
++		.pp_maxbusy = 3,
++		.se_maxbusy = TIME_400MS,
++		.ce_maxbusy = TIME_80S,
++
++		.st_regnum = 3,
++#ifdef CONFIG_SPI_QUAD
++		.quad_mode = &flash_quad_mode[0],
++#endif
++	},
++	{
+ 		.name = "PY25Q128HA",
+ 		.pagesize = SIZE_256B,
+ 		.sectorsize = SIZE_4KB,
+-- 
+2.43.0
